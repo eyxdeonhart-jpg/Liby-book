@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#211b17">
+  <meta name="description" content="Perpustakaan pribadi digital — BOOKNEST">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>BOOKNEST — Your Private Library</title>
+  <style>
+    :root{--bg:#171411;--panel:#211c18;--panel2:#2b241e;--ink:#eee3d0;--muted:#b6a58e;--gold:#c6a66b;--green:#52634b;--line:#493b2d;--red:#8e5148}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#30251c 0,#171411 55%);color:var(--ink);font:15px Georgia,'Times New Roman',serif;min-height:100vh}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}
+    .app{max-width:980px;margin:auto;padding:20px 18px 100px}
+    header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:10px 0 18px}
+    .brand{font-size:25px;letter-spacing:4px;color:var(--gold)}.tag{font-size:11px;letter-spacing:2px;color:var(--muted);margin-top:5px}
+    .seal{width:42px;height:42px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:21px}
+    .hero{padding:30px 0 22px}.eyebrow{color:var(--gold);letter-spacing:3px;font-size:10px;text-transform:uppercase}
+    h1{font-size:clamp(28px,6vw,44px);font-weight:normal;line-height:1.1;margin:10px 0}.hero p{color:var(--muted);max-width:540px;line-height:1.6;margin:0}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+    .stat,.panel{background:linear-gradient(145deg,#2b241e,#201b17);border:1px solid var(--line);border-radius:12px}
+    .stat{padding:14px}.stat strong{display:block;font-size:25px;color:var(--gold);font-weight:normal}.stat span{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+    .section-head{display:flex;justify-content:space-between;align-items:center;margin:26px 0 13px}.section-head h2{font-size:21px;font-weight:normal;margin:0}.muted{color:var(--muted)}
+    .actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:1px solid var(--gold);background:var(--gold);color:#211b17;padding:11px 15px;border-radius:7px;font-weight:bold}.btn.secondary{background:transparent;color:var(--gold)}.btn.ghost{border-color:var(--line);color:var(--ink);background:var(--panel)}
+    .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+    .book{background:#241e19;border:1px solid var(--line);border-radius:9px;overflow:hidden;cursor:pointer;transition:.2s}.book:hover{transform:translateY(-3px);border-color:var(--gold)}
+    .cover{height:174px;background:linear-gradient(145deg,#5b4532,#252019);display:flex;align-items:center;justify-content:center;padding:13px;text-align:center;color:#ead9b8;position:relative}
+    .cover img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.cover .fallback{font-size:16px;line-height:1.3;text-shadow:0 1px 3px #000}
+    .book-info{padding:10px}.book-title{font-size:14px;line-height:1.35;min-height:37px}.book-author{font-size:11px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pill{display:inline-block;font-size:9px;letter-spacing:.7px;text-transform:uppercase;color:#d8c69f;border:1px solid #69563b;padding:4px 6px;border-radius:20px;margin-top:8px}
+    .empty{border:1px dashed #65513b;padding:28px 15px;text-align:center;border-radius:10px;color:var(--muted);line-height:1.6}
+    nav{position:fixed;bottom:0;left:0;right:0;background:#1d1915ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:9px 5px calc(9px + env(safe-area-inset-bottom))}
+    nav button{background:none;border:0;color:var(--muted);font-size:11px;min-width:70px;padding:7px}nav button b{display:block;font-size:19px;font-weight:normal;margin-bottom:3px}nav button.active{color:var(--gold)}
+    .view{display:none}.view.active{display:block}
+    .field{display:grid;gap:6px;margin:12px 0}.field label{color:var(--muted);font-size:12px;letter-spacing:1px;text-transform:uppercase}
+    input,select,textarea{width:100%;padding:12px;background:#171411;border:1px solid var(--line);border-radius:7px;color:var(--ink);outline:none}textarea{min-height:95px;resize:vertical}
+    .modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:flex-end;justify-content:center}.modal.open{display:flex}.dialog{background:#251f19;border:1px solid var(--line);border-radius:16px 16px 0 0;width:min(100%,600px);max-height:90vh;overflow:auto;padding:20px}.dialog h2{font-weight:normal;margin:0 0 15px}.dialog-top{display:flex;justify-content:space-between;align-items:center}.close{background:none;border:0;color:var(--muted);font-size:24px}
+    .row{display:flex;gap:9px}.row>*{flex:1}.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:9px}.camera{width:100%;max-height:250px;background:#090807;border-radius:8px;display:none;margin:10px 0}
+    .journal-card{padding:14px;border-bottom:1px solid var(--line)}.journal-card h3{font-weight:normal;margin:0 0 5px}.journal-card p{color:var(--muted);line-height:1.5;margin:7px 0}
+    .filter{max-width:220px}.hidden{display:none!important}
+    @media(min-width:650px){.app{padding-top:28px}.modal{align-items:center}.dialog{border-radius:14px}.hero{padding-top:44px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div><div class="brand">BOOKNEST</div><div class="tag">A PRIVATE LIBRARY · EST. FOR YOU</div></div><div class="seal">✦</div></header>
+  <main>
+    <section id="home" class="view active">
+      <div class="hero"><div class="eyebrow">The quiet pleasure of reading</div><h1>Every book has<br><i>a place to belong.</i></h1><p>Simpan perjalanan membaca, kumpulkan cerita, dan bangun perpustakaan kecil milikmu sendiri.</p></div>
+      <div class="stats">
+        <div class="stat"><strong id="totalCount">0</strong><span>Total books</span></div>
+        <div class="stat"><strong id="finishedCount">0</strong><span>Finished</span></div>
+        <div class="stat"><strong id="readingCount">0</strong><span>Reading</span></div>
+      </div>
+      <div class="section-head"><h2>Recently added</h2><button class="btn secondary" onclick="showView('shelf')">View shelf ↗</button></div>
+      <div id="recentShelf" class="shelf"></div>
+      <div class="section-head"><h2>Your reading corner</h2></div>
+      <div class="panel" style="padding:17px"><div class="eyebrow">A little reminder</div><p style="font-size:18px;line-height:1.5;margin:9px 0">“I have always imagined that Paradise will be a kind of library.”</p><span class="muted">— Jorge Luis Borges</span></div>
+    </section>
+    <section id="shelf" class="view">
+      <div class="section-head"><div><div class="eyebrow">Your collection</div><h2>My Bookshelf</h2></div><button class="btn" onclick="openAdd()">＋ Add book</button></div>
+      <div class="row" style="margin-bottom:15px"><input id="searchBooks" placeholder="Search title or author…" oninput="renderBooks()"><select id="filterStatus" class="filter" onchange="renderBooks()"><option value="">All books</option><option>Want to Read</option><option>Currently Reading</option><option>Finished</option></select></div>
+      <div id="bookShelf" class="shelf"></div>
+    </section>
+    <section id="journal" class="view">
+      <div class="section-head"><div><div class="eyebrow">Marginalia & memories</div><h2>Reading Journal</h2></div></div>
+      <div class="panel" style="padding:15px"><div class="field"><label>Choose a book</label><select id="journalBook"></select></div><div class="field"><label>Your thoughts / favorite quote</label><textarea id="journalText" placeholder="Write down a thought worth keeping…"></textarea></div><button class="btn" onclick="saveJournal()">Save entry</button></div>
+      <div id="journalList" style="margin-top:18px"></div>
+    </section>
+    <section id="stats" class="view">
+      <div class="eyebrow">A record of your pages</div><h2 style="font-weight:normal;font-size:29px">Reading Statistics</h2>
+      <div class="stats"><div class="stat"><strong id="sTotal">0</strong><span>In library</span></div><div class="stat"><strong id="sFinished">0</strong><span>Completed</span></div><div class="stat"><strong id="sPages">0</strong><span>Pages read</span></div></div>
+      <div class="panel" style="padding:17px"><h3 style="font-weight:normal;margin-top:0">Your shelves</h3><div id="statusBreakdown" class="muted" style="line-height:2"></div></div>
+      <p class="notice">Statistik dihitung dari data buku yang kamu simpan di perangkat ini.</p>
+    </section>
+  </main>
+</div>
+<nav>
+  <button class="active" data-view="home" onclick="showView('home')"><b>⌂</b>Home</button>
+  <button data-view="shelf" onclick="showView('shelf')"><b>▤</b>Bookshelf</button>
+  <button data-view="journal" onclick="showView('journal')"><b>✎</b>Journal</button>
+  <button data-view="stats" onclick="showView('stats')"><b>◷</b>Stats</button>
+</nav>
+
+<div class="modal" id="addModal"><div class="dialog">
+  <div class="dialog-top"><h2>Add to your library</h2><button class="close" onclick="closeModal('addModal')">×</button></div>
+  <div class="actions"><button class="btn secondary" onclick="toggleScanner()">▣ Scan ISBN</button><button class="btn ghost" onclick="document.getElementById('isbn').focus()">Enter ISBN</button></div>
+  <video id="camera" class="camera" playsinline></video><div id="scanMsg" class="notice"></div>
+  <div class="field"><label>ISBN barcode</label><div class="row"><input id="isbn" placeholder="e.g. 978602033..." inputmode="numeric"><button class="btn secondary" onclick="lookupISBN()">Find</button></div></div>
+  <div class="field"><label>Book title *</label><input id="title" placeholder="The Secret History"></div>
+  <div class="field"><label>Author</label><input id="author" placeholder="Donna Tartt"></div>
+  <div class="row"><div class="field"><label>Genre</label><input id="genre" placeholder="Literary fiction"></div><div class="field"><label>Total pages</label><input id="pages" type="number" min="0" placeholder="560"></div></div>
+  <div class="field"><label>Cover image URL (optional)</label><input id="cover" placeholder="Filled automatically when found"></div>
+  <div class="field"><label>Reading status</label><select id="status"><option>Want to Read</option><option>Currently Reading</option><option>Finished</option></select></div>
+  <div class="field"><label>Your rating (optional)</label><select id="rating"><option value="">Not rated</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+  <button class="btn" style="width:100%;margin-top:8px" onclick="saveBook()">Add to Bookshelf</button>
+  <p class="notice">Pencarian buku membutuhkan internet. Jika data tidak ditemukan, kamu tetap bisa mengisi detail buku secara manual.</p>
+</div></div>
+
+<div class="modal" id="detailModal"><div class="dialog">
+  <div class="dialog-top"><h2>Book details</h2><button class="close" onclick="closeModal('detailModal')">×</button></div><div id="detailContent"></div>
+</div></div>
+<script>
+const KEY='booknest_books_v1', JKEY='booknest_journal_v1';
+let books=JSON.parse(localStorage.getItem(KEY)||'[]'), journal=JSON.parse(localStorage.getItem(JKEY)||'[]'), stream=null, detector=null, scanLoop=false;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(books));localStorage.setItem(JKEY,JSON.stringify(journal));renderAll()}
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(v).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));renderAll()}
+function openAdd(){resetForm();$('addModal').classList.add('open')}
+function closeModal(id){$(id).classList.remove('open');if(id==='addModal')stopScanner()}
+function resetForm(){['isbn','title','author','genre','pages','cover'].forEach(x=>$(x).value='');$('status').value='Want to Read';$('rating').value='';$('scanMsg').textContent=''}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function coverHTML(b){return `<div class="cover">${b.cover?`<img src="${esc(b.cover)}" alt="" onerror="this.remove()">`:''}<span class="fallback">${esc(b.title)}</span></div>`}
+function card(b){return `<article class="book" onclick="openDetail('${b.id}')">${coverHTML(b)}<div class="book-info"><div class="book-title">${esc(b.title)}</div><div class="book-author">${esc(b.author||'Unknown author')}</div><span class="pill">${esc(b.status)}</span></div></article>`}
+function renderBooks(){let q=($('searchBooks')?.value||'').toLowerCase(), f=$('filterStatus')?.value||'';let list=books.filter(b=>(!f||b.status===f)&&(`${b.title} ${b.author}`.toLowerCase().includes(q)));$('bookShelf').innerHTML=list.length?list.map(card).join(''):'<div class="empty" style="grid-column:1/-1">Your shelves are waiting for their first stories.<br>Tambahkan buku pertamamu ✦</div>'}
+function renderAll(){
+ $('totalCount').textContent=books.length;$('finishedCount').textContent=books.filter(b=>b.status==='Finished').length;$('readingCount').textContent=books.filter(b=>b.status==='Currently Reading').length;
+ $('recentShelf').innerHTML=books.length?books.slice().reverse().slice(0,3).map(card).join(''):'<div class="empty" style="grid-column:1/-1">Belum ada buku di sini. Mulai bangun koleksimu.</div>';
+ if($('bookShelf'))renderBooks();
+ $('journalBook').innerHTML=books.length?books.map(b=>`<option value="${b.id}">${esc(b.title)}</option>`).join(''):'<option value="">Add a book first</option>';
+ $('journalList').innerHTML=journal.length?journal.slice().reverse().map(j=>{let b=books.find(x=>x.id===j.bookId);return `<div class="journal-card"><h3>${esc(b?.title||'Removed book')}</h3><span class="muted">${new Date(j.date).toLocaleDateString('id-ID')}</span><p>${esc(j.text)}</p></div>`}).join(''):'<div class="empty">Your thoughts and favorite passages will live here.</div>';
+ $('sTotal').textContent=books.length;$('sFinished').textContent=books.filter(b=>b.status==='Finished').length;$('sPages').textContent=books.filter(b=>b.status==='Finished').reduce((a,b)=>a+(Number(b.pages)||0),0);
+ $('statusBreakdown').innerHTML=['Want to Read','Currently Reading','Finished'].map(s=>`${s} <strong style="float:right;color:var(--gold)">${books.filter(b=>b.status===s).length}</strong>`).join('<br>');
+}
+function saveBook(){let title=$('title').value.trim();if(!title){alert('Judul buku perlu diisi.');return}books.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),isbn:$('isbn').value.trim(),title,author:$('author').value.trim(),genre:$('genre').value.trim(),pages:Number($('pages').value)||0,cover:$('cover').value.trim(),status:$('status').value,rating:$('rating').value,added:Date.now()});persist();closeModal('addModal');showView('shelf')}
+async function lookupISBN(){let isbn=$('isbn').value.replace(/[-\s]/g,'');if(!isbn){alert('Masukkan ISBN terlebih dahulu.');return} $('scanMsg').textContent='Searching the catalogue…';try{let r=await fetch('https://openlibrary.org/api/books?bibkeys=ISBN:'+encodeURIComponent(isbn)+'&format=json&jscmd=data');let d=await r.json(),v=d['ISBN:'+isbn];if(!v){$('scanMsg').textContent='Book not found. You can enter the details manually.';return}$('title').value=v.title||'';$('author').value=(v.authors||[]).map(a=>a.name).join(', ');$('pages').value=v.number_of_pages||'';$('cover').value=v.cover?.large||v.cover?.medium||'';$('scanMsg').textContent='Book details found. Please check before saving.'}catch(e){$('scanMsg').textContent='Could not connect. Check your internet or enter details manually.'}}
+async function toggleScanner(){if(stream){stopScanner();return}let video=$('camera');if(!('BarcodeDetector'in window)){ $('scanMsg').textContent='Barcode scanning is not supported by this browser. Enter the ISBN digits manually instead.';return}try{detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a']});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});video.srcObject=stream;video.style.display='block';await video.play();$('scanMsg').textContent='Point your camera at the book barcode.';scanLoop=true;scanFrame()}catch(e){$('scanMsg').textContent='Camera access unavailable. Allow camera permission or enter ISBN manually.';stopScanner()}}
+async function scanFrame(){if(!scanLoop||!stream)return;try{let codes=await detector.detect($('camera'));if(codes.length){$('isbn').value=codes[0].rawValue;stopScanner();lookupISBN();return}}catch(e){}requestAnimationFrame(scanFrame)}
+function stopScanner(){scanLoop=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('camera').style.display='none'}
+function openDetail(id){let b=books.find(x=>x.id===id);if(!b)return;$('detailContent').innerHTML=`<div style="display:flex;gap:15px">${coverHTML(b)}<div><h3 style="font-weight:normal;margin:0 0 7px">${esc(b.title)}</h3><p class="muted">${esc(b.author||'Unknown author')}</p><p class="muted">${esc(b.genre||'No genre')} · ${b.pages||'—'} pages</p><p style="color:var(--gold)">${b.rating?'★'.repeat(Number(b.rating)):'Not rated'}</p></div></div><div class="field"><label>Reading status</label><select id="editStatus">${['Want to Read','Currently Reading','Finished'].map(s=>`<option ${b.status===s?'selected':''}>${s}</option>`).join('')}</select></div><div class="field"><label>Pages</label><input id="editPages" type="number" value="${b.pages||0}"></div><button class="btn" style="width:100%" onclick="updateBook('${id}')">Save changes</button><button class="btn ghost" style="width:100%;margin-top:8px" onclick="deleteBook('${id}')">Remove from library</button>`;$('detailModal').classList.add('open')}
+function updateBook(id){let b=books.find(x=>x.id===id);b.status=$('editStatus').value;b.pages=Number($('editPages').value)||0;persist();closeModal('detailModal')}
+function deleteBook(id){if(confirm('Remove this book from your library?')){books=books.filter(b=>b.id!==id);persist();closeModal('detailModal')}}
+function saveJournal(){let text=$('journalText').value.trim(),bookId=$('journalBook').value;if(!text||!bookId){alert('Pilih buku dan tulis catatanmu terlebih dahulu.');return}journal.push({bookId,text,date:Date.now()});$('journalText').value='';persist()}
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+renderAll();
+</script>
+</body></html>

@@ -1,0 +1,11 @@
+{
+  "name": "BOOKNEST — Your Private Library",
+  "short_name": "BOOKNEST",
+  "description": "A dark academia personal reading library",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171411",
+  "theme_color": "#211b17",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
