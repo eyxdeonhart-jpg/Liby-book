@@ -23,11 +23,19 @@
     .stat{padding:14px}.stat strong{display:block;font-size:25px;color:var(--gold);font-weight:normal}.stat span{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
     .section-head{display:flex;justify-content:space-between;align-items:center;margin:26px 0 13px}.section-head h2{font-size:21px;font-weight:normal;margin:0}.muted{color:var(--muted)}
     .actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:1px solid var(--gold);background:var(--gold);color:#211b17;padding:11px 15px;border-radius:7px;font-weight:bold}.btn.secondary{background:transparent;color:var(--gold)}.btn.ghost{border-color:var(--line);color:var(--ink);background:var(--panel)}
-    .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
-    .book{background:#241e19;border:1px solid var(--line);border-radius:9px;overflow:hidden;cursor:pointer;transition:.2s}.book:hover{transform:translateY(-3px);border-color:var(--gold)}
-    .cover{height:174px;background:linear-gradient(145deg,#5b4532,#252019);display:flex;align-items:center;justify-content:center;padding:13px;text-align:center;color:#ead9b8;position:relative}
-    .cover img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.cover .fallback{font-size:16px;line-height:1.3;text-shadow:0 1px 3px #000}
-    .book-info{padding:10px}.book-title{font-size:14px;line-height:1.35;min-height:37px}.book-author{font-size:11px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));align-items:end;gap:0 7px;padding:18px 13px 0;margin:12px 0 25px;min-height:225px;border-radius:8px 8px 2px 2px;background:linear-gradient(180deg,rgba(25,17,12,.18),rgba(12,8,5,.35)),repeating-linear-gradient(2deg,#49301f 0px,#65452d 5px,#4b3222 11px,#3b271b 17px);box-shadow:inset 0 1px 5px #120c08,0 8px 14px #0006;position:relative}
+    .shelf:after{content:"";grid-column:1/-1;height:13px;margin:0 -13px;background:linear-gradient(180deg,#9a7045 0%,#67472d 40%,#352216 100%);box-shadow:0 5px 7px #0009;border-radius:0 0 4px 4px}
+    .book{align-self:end;min-width:0;height:180px;position:relative;cursor:pointer;overflow:hidden;border:1px solid #1b120c;border-radius:3px 3px 1px 1px;box-shadow:3px 1px 5px #080503a8;transition:transform .18s,filter .18s;background:linear-gradient(90deg,#17100c,#725037 12%,#49301f 22%,#715036 85%,#21150e);display:flex;align-items:stretch;justify-content:center}
+    .book:hover{transform:translateY(-7px);filter:brightness(1.12)}
+    .cover{height:100%;width:100%;min-height:0;background:linear-gradient(145deg,#745638,#292018);display:flex;align-items:center;justify-content:center;padding:8px 5px;text-align:center;color:#ead9b8;position:relative}
+    .cover img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+    .cover .fallback{font-size:12px;line-height:1.25;text-shadow:0 1px 3px #000;writing-mode:vertical-rl;transform:rotate(180deg);max-height:95%;overflow:hidden;letter-spacing:.5px}
+    .book-info{position:absolute;inset:0;background:linear-gradient(90deg,#000b,#0005);opacity:0;display:flex;flex-direction:column;justify-content:flex-end;padding:5px;transition:opacity .18s}
+    .book:hover .book-info,.book:focus .book-info{opacity:1}
+    .book-title{font-size:10px;line-height:1.2;max-height:55%;overflow:hidden}
+    .book-author{font-size:9px;color:#e0c9a4;margin-top:4px;white-space:normal;overflow:hidden}
+    .book .pill{font-size:7px;margin-top:4px;padding:2px 3px;white-space:normal}
+    
     .pill{display:inline-block;font-size:9px;letter-spacing:.7px;text-transform:uppercase;color:#d8c69f;border:1px solid #69563b;padding:4px 6px;border-radius:20px;margin-top:8px}
     .empty{border:1px dashed #65513b;padding:28px 15px;text-align:center;border-radius:10px;color:var(--muted);line-height:1.6}
     nav{position:fixed;bottom:0;left:0;right:0;background:#1d1915ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:9px 5px calc(9px + env(safe-area-inset-bottom))}
@@ -39,7 +47,7 @@
     .row{display:flex;gap:9px}.row>*{flex:1}.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:9px}.camera{width:100%;max-height:250px;background:#090807;border-radius:8px;display:none;margin:10px 0}
     .journal-card{padding:14px;border-bottom:1px solid var(--line)}.journal-card h3{font-weight:normal;margin:0 0 5px}.journal-card p{color:var(--muted);line-height:1.5;margin:7px 0}
     .filter{max-width:220px}.hidden{display:none!important}
-    @media(min-width:650px){.app{padding-top:28px}.modal{align-items:center}.dialog{border-radius:14px}.hero{padding-top:44px}}
+    @media(min-width:650px){.app{padding-top:28px}.modal{align-items:center}.dialog{border-radius:14px}.hero{padding-top:44px}.shelf{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));min-height:245px}.book{height:195px}}
   </style>
 </head>
 <body>
@@ -61,7 +69,7 @@
     <section id="shelf" class="view">
       <div class="section-head"><div><div class="eyebrow">Your collection</div><h2>My Bookshelf</h2></div><button class="btn" onclick="openAdd()">＋ Add book</button></div>
       <div class="row" style="margin-bottom:15px"><input id="searchBooks" placeholder="Search title or author…" oninput="renderBooks()"><select id="filterStatus" class="filter" onchange="renderBooks()"><option value="">All books</option><option>Want to Read</option><option>Currently Reading</option><option>Finished</option></select></div>
-      <div id="bookShelf" class="shelf"></div>
+      <div class="eyebrow" style="margin:12px 0 4px">Your little library · arranged on wooden shelves</div><div id="bookShelf" class="shelf"></div>
     </section>
     <section id="journal" class="view">
       <div class="section-head"><div><div class="eyebrow">Marginalia & memories</div><h2>Reading Journal</h2></div></div>
@@ -95,7 +103,7 @@
   <div class="field"><label>Reading status</label><select id="status"><option>Want to Read</option><option>Currently Reading</option><option>Finished</option></select></div>
   <div class="field"><label>Your rating (optional)</label><select id="rating"><option value="">Not rated</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
   <button class="btn" style="width:100%;margin-top:8px" onclick="saveBook()">Add to Bookshelf</button>
-  <p class="notice">Pencarian buku membutuhkan internet. Jika data tidak ditemukan, kamu tetap bisa mengisi detail buku secara manual.</p>
+  <p class="notice">Pencarian otomatis mencoba katalog Buku Indonesia, Google Books, dan Open Library. Jika buku belum terdaftar, gunakan tautan Perpusnas atau toko buku pada pesan hasil, lalu isi detailnya secara manual. Katalog tidak menjamin semua judul tersedia.</p>
 </div></div>
 
 <div class="modal" id="detailModal"><div class="dialog">
@@ -112,7 +120,7 @@ function closeModal(id){$(id).classList.remove('open');if(id==='addModal')stopSc
 function resetForm(){['isbn','title','author','genre','pages','cover'].forEach(x=>$(x).value='');$('status').value='Want to Read';$('rating').value='';$('scanMsg').textContent=''}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function coverHTML(b){return `<div class="cover">${b.cover?`<img src="${esc(b.cover)}" alt="" onerror="this.remove()">`:''}<span class="fallback">${esc(b.title)}</span></div>`}
-function card(b){return `<article class="book" onclick="openDetail('${b.id}')">${coverHTML(b)}<div class="book-info"><div class="book-title">${esc(b.title)}</div><div class="book-author">${esc(b.author||'Unknown author')}</div><span class="pill">${esc(b.status)}</span></div></article>`}
+function card(b){return `<article class="book" role="button" tabindex="0" aria-label="${esc(b.title)} by ${esc(b.author||'Unknown author')}" onclick="openDetail('${b.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${b.id}')}"><div class="cover" style="${b.cover?'':'background:linear-gradient(90deg,#17100c,#725037 12%,#49301f 22%,#715036 85%,#21150e)'}">${b.cover?`<img src="${esc(b.cover)}" alt="" onerror="this.remove()">`:''}<span class="fallback">${esc(b.title)}</span></div><div class="book-info"><div class="book-title">${esc(b.title)}</div><div class="book-author">${esc(b.author||'Unknown author')}</div><span class="pill">${esc(b.status)}</span></div></article>`}
 function renderBooks(){let q=($('searchBooks')?.value||'').toLowerCase(), f=$('filterStatus')?.value||'';let list=books.filter(b=>(!f||b.status===f)&&(`${b.title} ${b.author}`.toLowerCase().includes(q)));$('bookShelf').innerHTML=list.length?list.map(card).join(''):'<div class="empty" style="grid-column:1/-1">Your shelves are waiting for their first stories.<br>Tambahkan buku pertamamu ✦</div>'}
 function renderAll(){
  $('totalCount').textContent=books.length;$('finishedCount').textContent=books.filter(b=>b.status==='Finished').length;$('readingCount').textContent=books.filter(b=>b.status==='Currently Reading').length;
@@ -127,20 +135,61 @@ function saveBook(){let title=$('title').value.trim();if(!title){alert('Judul bu
 async function lookupISBN(){
  let isbn=$('isbn').value.replace(/[-\s]/g,'');
  if(!isbn){alert('Masukkan ISBN terlebih dahulu.');return}
- $('scanMsg').textContent='Searching Open Library…';
- const applyBook=(title,authors,pages,cover)=>{
-  $('title').value=title||'';$('author').value=(authors||[]).join(', ');$('pages').value=pages||'';
-  $('cover').value=(cover||'').replace(/^http:/,'https:');$('scanMsg').textContent='Book details found. Please check before saving.';
+ if(!/^(?:\d{10}|\d{13})$/.test(isbn)){
+   $('scanMsg').textContent='Format ISBN harus 10 atau 13 angka. Periksa kembali nomor barcode.';
+   return;
+ }
+ $('scanMsg').textContent='Memeriksa katalog buku Indonesia…';
+ const applyBook=(title,authors,pages,cover,source)=>{
+   $('title').value=title||'';
+   $('author').value=Array.isArray(authors)?authors.join(', '):(authors||'');
+   $('pages').value=pages||'';
+   $('cover').value=(cover||'').replace(/^http:/,'https:');
+   $('scanMsg').textContent='Data ditemukan dari '+source+'. Periksa detailnya, lalu simpan ke rak.';
  };
- try{
-  try{const r=await fetch('https://openlibrary.org/api/books?bibkeys=ISBN:'+encodeURIComponent(isbn)+'&format=json&jscmd=data');if(r.ok){const d=await r.json(),v=d['ISBN:'+isbn];if(v){applyBook(v.title,(v.authors||[]).map(a=>a.name),v.number_of_pages,v.cover?.large||v.cover?.medium);return}}}catch(e){}
-  $('scanMsg').textContent='Open Library did not find it. Checking Google Books…';
-  const gr=await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:'+encodeURIComponent(isbn)+'&maxResults=5');if(!gr.ok)throw new Error('Google Books request failed');
-  const gd=await gr.json(),items=gd.items||[];
-  if(items.length){const info=items[0].volumeInfo||{};applyBook(info.title,info.authors||[],info.pageCount,info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail);return}
-  $('scanMsg').textContent='Book not found in either catalogue. You can still enter the details manually.';
- }catch(e){$('scanMsg').textContent='Could not reach the book catalogues. Check your internet or enter the details manually.';}
-}async function toggleScanner(){if(stream){stopScanner();return}let video=$('camera');if(!('BarcodeDetector'in window)){ $('scanMsg').textContent='Barcode scanning is not supported by this browser. Enter the ISBN digits manually instead.';return}try{detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a']});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});video.srcObject=stream;video.style.display='block';await video.play();$('scanMsg').textContent='Point your camera at the book barcode.';scanLoop=true;scanFrame()}catch(e){$('scanMsg').textContent='Camera access unavailable. Allow camera permission or enter ISBN manually.';stopScanner()}}
+ const first=(obj,keys)=>{
+   for(const k of keys){if(obj && obj[k]!=null && obj[k]!=='' )return obj[k]}
+   return null;
+ };
+ const unwrap=(j)=>j?.data?.book||j?.data||j?.book||j;
+ const tryIndonesian=async()=>{
+   const r=await fetch('https://khrlanamm.github.io/buku-indonesia/api/v1/isbn/'+encodeURIComponent(isbn)+'.json');
+   if(!r.ok)return false;
+   const raw=await r.json(),v=unwrap(raw);
+   if(!v || raw?.found===false || raw?.status==='not_found')return false;
+   const title=first(v,['title','judul','name']);
+   if(!title)return false;
+   const authors=first(v,['authors','author','authors_name','pengarang'])||[];
+   const pages=first(v,['pages','page_count','number_of_pages','jumlah_halaman']);
+   const cover=first(v,['cover','cover_url','image','thumbnail','image_url']);
+   applyBook(title,authors,pages,cover,'Buku Indonesia');
+   return true;
+ };
+ const tryGoogle=async()=>{
+   const r=await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:'+encodeURIComponent(isbn)+'&maxResults=10');
+   if(!r.ok)return false;
+   const data=await r.json();
+   const item=(data.items||[]).find(x=>x.volumeInfo&&x.volumeInfo.title);
+   if(!item)return false;
+   const v=item.volumeInfo;
+   applyBook(v.title,v.authors||[],v.pageCount,v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail,'Google Books');
+   return true;
+ };
+ const tryOpenLibrary=async()=>{
+   const r=await fetch('https://openlibrary.org/api/books?bibkeys=ISBN:'+encodeURIComponent(isbn)+'&format=json&jscmd=data');
+   if(!r.ok)return false;
+   const data=await r.json(),v=data['ISBN:'+isbn];
+   if(!v)return false;
+   applyBook(v.title,(v.authors||[]).map(a=>a.name),v.number_of_pages,v.cover?.large||v.cover?.medium,'Open Library');
+   return true;
+ };
+ for(const source of [tryIndonesian,tryGoogle,tryOpenLibrary]){
+   try{if(await source())return}catch(e){}
+ }
+ const q=encodeURIComponent(isbn);
+ $('scanMsg').innerHTML='Belum ditemukan di katalog otomatis. Coba periksa katalog Perpusnas atau toko buku, lalu isi detailnya manual: <a target="_blank" rel="noopener" style="color:var(--gold)" href="https://isbn.perpusnas.go.id/landing_page/search">Perpusnas ISBN</a> · <a target="_blank" rel="noopener" style="color:var(--gold)" href="https://www.google.com/search?q='+q+'">Google</a> · <a target="_blank" rel="noopener" style="color:var(--gold)" href="https://www.grobmart.com/catalogsearch/result/?q='+q+'">Grobmart</a>.';
+}
+async function toggleScanner(){if(stream){stopScanner();return}let video=$('camera');if(!('BarcodeDetector'in window)){ $('scanMsg').textContent='Barcode scanning is not supported by this browser. Enter the ISBN digits manually instead.';return}try{detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a']});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});video.srcObject=stream;video.style.display='block';await video.play();$('scanMsg').textContent='Point your camera at the book barcode.';scanLoop=true;scanFrame()}catch(e){$('scanMsg').textContent='Camera access unavailable. Allow camera permission or enter ISBN manually.';stopScanner()}}
 async function scanFrame(){if(!scanLoop||!stream)return;try{let codes=await detector.detect($('camera'));if(codes.length){$('isbn').value=codes[0].rawValue;stopScanner();lookupISBN();return}}catch(e){}requestAnimationFrame(scanFrame)}
 function stopScanner(){scanLoop=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('camera').style.display='none'}
 function openDetail(id){let b=books.find(x=>x.id===id);if(!b)return;$('detailContent').innerHTML=`<div style="display:flex;gap:15px">${coverHTML(b)}<div><h3 style="font-weight:normal;margin:0 0 7px">${esc(b.title)}</h3><p class="muted">${esc(b.author||'Unknown author')}</p><p class="muted">${esc(b.genre||'No genre')} · ${b.pages||'—'} pages</p><p style="color:var(--gold)">${b.rating?'★'.repeat(Number(b.rating)):'Not rated'}</p></div></div><div class="field"><label>Reading status</label><select id="editStatus">${['Want to Read','Currently Reading','Finished'].map(s=>`<option ${b.status===s?'selected':''}>${s}</option>`).join('')}</select></div><div class="field"><label>Pages</label><input id="editPages" type="number" value="${b.pages||0}"></div><button class="btn" style="width:100%" onclick="updateBook('${id}')">Save changes</button><button class="btn ghost" style="width:100%;margin-top:8px" onclick="deleteBook('${id}')">Remove from library</button>`;$('detailModal').classList.add('open')}
@@ -149,10 +198,8 @@ function deleteBook(id){if(confirm('Remove this book from your library?')){books
 function saveJournal(){let text=$('journalText').value.trim(),bookId=$('journalBook').value;if(!text||!bookId){alert('Pilih buku dan tulis catatanmu terlebih dahulu.');return}journal.push({bookId,text,date:Date.now()});$('journalText').value='';persist()}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
  window.addEventListener('load',async()=>{
-  try{
-   const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-   registration.update().catch(()=>{});
-  }catch(e){console.warn('BOOKNEST offline setup:',e)}
+  try{const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});reg.update().catch(()=>{});}
+  catch(e){console.warn('BOOKNEST service worker:',e)}
  });
 }
 renderAll();
