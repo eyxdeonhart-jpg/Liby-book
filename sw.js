@@ -1,4 +1,4 @@
-const CACHE_NAME='booknest-v4';
+const CACHE_NAME='booknest-v7';
 const APP_FILES=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
  self.skipWaiting();

@@ -76,6 +76,22 @@
       <div class="panel" style="padding:15px"><div class="field"><label>Choose a book</label><select id="journalBook"></select></div><div class="field"><label>Your thoughts / favorite quote</label><textarea id="journalText" placeholder="Write down a thought worth keeping…"></textarea></div><button class="btn" onclick="saveJournal()">Save entry</button></div>
       <div id="journalList" style="margin-top:18px"></div>
     </section>
+    <section id="settings" class="view">
+      <div class="eyebrow">Your library, protected</div><h2 style="font-weight:normal;font-size:29px">Library Settings</h2>
+      <div class="panel" style="padding:17px;margin:16px 0">
+        <h3 style="font-weight:normal;margin-top:0">Backup your BOOKNEST</h3>
+        <p class="notice">Unduh salinan buku dan jurnal ke perangkatmu. Simpan file backup ini di tempat aman agar koleksimu bisa dipulihkan jika berganti browser atau perangkat.</p>
+        <button class="btn" style="width:100%;margin-top:12px" onclick="exportBackup()">↓ Export backup</button>
+        <div class="field" style="margin-top:18px"><label>Restore from backup</label><input id="backupFile" type="file" accept=".json,application/json" onchange="importBackup(event)"></div>
+        <p class="notice">Restore akan mengganti data buku dan jurnal yang ada di browser ini dengan isi file backup. Ekspor data terbaru sebelum memulihkan.</p>
+        <div id="backupMsg" class="notice" aria-live="polite"></div>
+      </div>
+      <div class="panel" style="padding:17px">
+        <h3 style="font-weight:normal;margin-top:0">Storage information</h3>
+        <p class="notice">Koleksi saat ini disimpan secara lokal di browser perangkat ini. Menghapus data situs atau browser dapat menghapus koleksi jika belum ada backup.</p>
+        <p class="notice">Cloud sync belum aktif. Gunakan Export backup secara berkala.</p>
+      </div>
+    </section>
     <section id="stats" class="view">
       <div class="eyebrow">A record of your pages</div><h2 style="font-weight:normal;font-size:29px">Reading Statistics</h2>
       <div class="stats"><div class="stat"><strong id="sTotal">0</strong><span>In library</span></div><div class="stat"><strong id="sFinished">0</strong><span>Completed</span></div><div class="stat"><strong id="sPages">0</strong><span>Pages read</span></div></div>
@@ -89,6 +105,7 @@
   <button data-view="shelf" onclick="showView('shelf')"><b>▤</b>Bookshelf</button>
   <button data-view="journal" onclick="showView('journal')"><b>✎</b>Journal</button>
   <button data-view="stats" onclick="showView('stats')"><b>◷</b>Stats</button>
+  <button data-view="settings" onclick="showView('settings')"><b>⚙</b>Settings</button>
 </nav>
 
 <div class="modal" id="addModal"><div class="dialog">
@@ -114,6 +131,31 @@ const KEY='booknest_books_v1', JKEY='booknest_journal_v1';
 let books=JSON.parse(localStorage.getItem(KEY)||'[]'), journal=JSON.parse(localStorage.getItem(JKEY)||'[]'), stream=null, detector=null, scanLoop=false;
 const $=id=>document.getElementById(id);
 function persist(){localStorage.setItem(KEY,JSON.stringify(books));localStorage.setItem(JKEY,JSON.stringify(journal));renderAll()}
+function exportBackup(){
+ const payload={app:'BOOKNEST',formatVersion:1,exportedAt:new Date().toISOString(),books,journal};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='booknest-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ $('backupMsg').textContent='Backup berhasil dibuat. Simpan file JSON tersebut di tempat aman.';
+}
+async function importBackup(event){
+ const file=event.target.files?.[0];if(!file)return;
+ try{
+  const parsed=JSON.parse(await file.text());
+  if(parsed.app!=='BOOKNEST'||!Array.isArray(parsed.books)||!Array.isArray(parsed.journal)){
+   throw new Error('Format file bukan backup BOOKNEST yang valid.');
+  }
+  if(!confirm('Restore akan mengganti seluruh buku dan jurnal di browser ini. Lanjutkan?')){event.target.value='';return}
+  books=parsed.books;journal=parsed.journal;
+  localStorage.setItem(KEY,JSON.stringify(books));
+  localStorage.setItem(JKEY,JSON.stringify(journal));
+  renderAll();
+  $('backupMsg').textContent='Backup berhasil dipulihkan: '+books.length+' buku dan '+journal.length+' catatan jurnal.';
+ }catch(err){
+  $('backupMsg').textContent='Gagal memulihkan backup: '+err.message;
+ }finally{event.target.value=''}
+}
 function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(v).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));renderAll()}
 function openAdd(){resetForm();$('addModal').classList.add('open')}
 function closeModal(id){$(id).classList.remove('open');if(id==='addModal')stopScanner()}
