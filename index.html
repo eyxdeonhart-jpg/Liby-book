@@ -115,6 +115,7 @@
   <div class="field"><label>ISBN barcode</label><div class="row"><input id="isbn" placeholder="e.g. 978602033..." inputmode="numeric"><button class="btn secondary" onclick="lookupISBN()">Find</button></div></div>
   <div class="field"><label>Book title *</label><input id="title" placeholder="The Secret History"></div>
   <div class="field"><label>Author</label><input id="author" placeholder="Donna Tartt"></div>
+  <div class="field"><label>Publisher</label><input id="publisher" placeholder="Publisher name (optional)"></div>
   <div class="row"><div class="field"><label>Genre</label><input id="genre" placeholder="Literary fiction"></div><div class="field"><label>Total pages</label><input id="pages" type="number" min="0" placeholder="560"></div></div>
   <div class="field"><label>Cover image URL (optional)</label><input id="cover" placeholder="Filled automatically when found"></div>
   <div class="field"><label>Reading status</label><select id="status"><option>Want to Read</option><option>Currently Reading</option><option>Finished</option></select></div>
@@ -159,7 +160,7 @@ async function importBackup(event){
 function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(v).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));renderAll()}
 function openAdd(){resetForm();$('addModal').classList.add('open')}
 function closeModal(id){$(id).classList.remove('open');if(id==='addModal')stopScanner()}
-function resetForm(){['isbn','title','author','genre','pages','cover'].forEach(x=>$(x).value='');$('status').value='Want to Read';$('rating').value='';$('scanMsg').textContent=''}
+function resetForm(){['isbn','title','author','publisher','genre','pages','cover'].forEach(x=>$(x).value='');$('status').value='Want to Read';$('rating').value='';$('scanMsg').textContent=''}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function coverHTML(b){return `<div class="cover">${b.cover?`<img src="${esc(b.cover)}" alt="" onerror="this.remove()">`:''}<span class="fallback">${esc(b.title)}</span></div>`}
 function card(b){return `<article class="book" role="button" tabindex="0" aria-label="${esc(b.title)} by ${esc(b.author||'Unknown author')}" onclick="openDetail('${b.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${b.id}')}"><div class="cover" style="${b.cover?'':'background:linear-gradient(90deg,#17100c,#725037 12%,#49301f 22%,#715036 85%,#21150e)'}">${b.cover?`<img src="${esc(b.cover)}" alt="" onerror="this.remove()">`:''}<span class="fallback">${esc(b.title)}</span></div><div class="book-info"><div class="book-title">${esc(b.title)}</div><div class="book-author">${esc(b.author||'Unknown author')}</div><span class="pill">${esc(b.status)}</span></div></article>`}
@@ -173,68 +174,111 @@ function renderAll(){
  $('sTotal').textContent=books.length;$('sFinished').textContent=books.filter(b=>b.status==='Finished').length;$('sPages').textContent=books.filter(b=>b.status==='Finished').reduce((a,b)=>a+(Number(b.pages)||0),0);
  $('statusBreakdown').innerHTML=['Want to Read','Currently Reading','Finished'].map(s=>`${s} <strong style="float:right;color:var(--gold)">${books.filter(b=>b.status===s).length}</strong>`).join('<br>');
 }
-function saveBook(){let title=$('title').value.trim();if(!title){alert('Judul buku perlu diisi.');return}books.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),isbn:$('isbn').value.trim(),title,author:$('author').value.trim(),genre:$('genre').value.trim(),pages:Number($('pages').value)||0,cover:$('cover').value.trim(),status:$('status').value,rating:$('rating').value,added:Date.now()});persist();closeModal('addModal');showView('shelf')}
-async function lookupISBN(){
- let isbn=$('isbn').value.replace(/[-\s]/g,'');
- if(!isbn){alert('Masukkan ISBN terlebih dahulu.');return}
- if(!/^(?:\d{10}|\d{13})$/.test(isbn)){
-   $('scanMsg').textContent='Format ISBN harus 10 atau 13 angka. Periksa kembali nomor barcode.';
-   return;
+function saveBook(){let title=$('title').value.trim();if(!title){alert('Judul buku perlu diisi.');return}books.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),isbn:$('isbn').value.trim(),title,author:$('author').value.trim(),publisher:$('publisher').value.trim(),genre:$('genre').value.trim(),pages:Number($('pages').value)||0,cover:$('cover').value.trim(),status:$('status').value,rating:$('rating').value,added:Date.now()});persist();closeModal('addModal');showView('shelf')}
+function normalizeISBN(value){
+ return String(value||'').replace(/[^0-9Xx]/g,'').toUpperCase();
+}
+function validISBN(isbn){
+ if(/^\d{13}$/.test(isbn)){
+  let sum=0;for(let i=0;i<12;i++)sum+=Number(isbn[i])*(i%2?3:1);
+  return (10-sum%10)%10===Number(isbn[12]);
  }
- $('scanMsg').textContent='Memeriksa katalog buku Indonesia…';
- const applyBook=(title,authors,pages,cover,source)=>{
-   $('title').value=title||'';
-   $('author').value=Array.isArray(authors)?authors.join(', '):(authors||'');
-   $('pages').value=pages||'';
-   $('cover').value=(cover||'').replace(/^http:/,'https:');
-   $('scanMsg').textContent='Data ditemukan dari '+source+'. Periksa detailnya, lalu simpan ke rak.';
- };
- const first=(obj,keys)=>{
-   for(const k of keys){if(obj && obj[k]!=null && obj[k]!=='' )return obj[k]}
-   return null;
- };
- const unwrap=(j)=>j?.data?.book||j?.data||j?.book||j;
+ if(/^\d{9}[\dX]$/.test(isbn)){
+  let sum=0;for(let i=0;i<10;i++)sum+=(isbn[i]==='X'?10:Number(isbn[i]))*(10-i);
+  return sum%11===0;
+ }
+ return false;
+}
+function setLookupMessage(message){$('scanMsg').textContent=message}
+async function fetchJSON(url,timeout=9000){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
+ try{
+  const response=await fetch(url,{signal:controller.signal,headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  return await response.json();
+ }finally{clearTimeout(timer)}
+}
+function getFirst(obj,keys){
+ for(const key of keys){const value=obj?.[key];if(value!==undefined&&value!==null&&value!=='')return value}
+ return '';
+}
+function normalizeAuthors(value){
+ if(Array.isArray(value))return value.map(x=>typeof x==='string'?x:(x?.name||x?.full_name||'')).filter(Boolean).join(', ');
+ if(typeof value==='object'&&value!==null)return value.name||value.full_name||'';
+ return value||'';
+}
+function extractIndonesianRecord(raw){
+ let candidates=[raw,raw?.data,raw?.book,raw?.data?.book,raw?.result,raw?.item,raw?.data?.item].filter(Boolean);
+ if(Array.isArray(raw))candidates=raw.concat(candidates);
+ for(const v of candidates){
+  if(Array.isArray(v)){const found=v.find(x=>x&&getFirst(x,['title','judul','name']));if(found)return found}
+  if(getFirst(v,['title','judul','name','book_title']))return v;
+ }
+ return null;
+}
+function fillBookData(book,source){
+ $('title').value=book.title||'';
+ $('author').value=book.author||'';
+ $('publisher').value=book.publisher||'';
+ $('pages').value=book.pages||'';
+ $('cover').value=(book.cover||'').replace(/^http:/,'https:');
+ if(book.genre&&!$('genre').value)$('genre').value=book.genre;
+ setLookupMessage('Data ditemukan melalui '+source+'. Periksa kembali detail buku sebelum menyimpan.');
+}
+async function lookupISBN(){
+ const isbn=normalizeISBN($('isbn').value);
+ $('isbn').value=isbn;
+ if(!isbn){alert('Masukkan ISBN terlebih dahulu.');return}
+ if(!validISBN(isbn)){
+  setLookupMessage('Nomor ISBN tidak lolos pemeriksaan digit. Periksa angka barcode, lalu coba lagi.');
+  return;
+ }
+ setLookupMessage('Memeriksa katalog Buku Indonesia, Google Books, dan Open Library…');
+ const attempts=[];
  const tryIndonesian=async()=>{
-   const r=await fetch('https://khrlanamm.github.io/buku-indonesia/api/v1/isbn/'+encodeURIComponent(isbn)+'.json');
-   if(!r.ok)return false;
-   const raw=await r.json(),v=unwrap(raw);
-   if(!v || raw?.found===false || raw?.status==='not_found')return false;
-   const title=first(v,['title','judul','name']);
-   if(!title)return false;
-   const authors=first(v,['authors','author','authors_name','pengarang'])||[];
-   const pages=first(v,['pages','page_count','number_of_pages','jumlah_halaman']);
-   const cover=first(v,['cover','cover_url','image','thumbnail','image_url']);
-   applyBook(title,authors,pages,cover,'Buku Indonesia');
-   return true;
+  const raw=await fetchJSON('https://khrlanamm.github.io/buku-indonesia/api/v1/isbn/'+encodeURIComponent(isbn)+'.json');
+  const v=extractIndonesianRecord(raw);
+  if(!v)throw new Error('Tidak ada rekaman untuk ISBN ini');
+  const returnedISBN=normalizeISBN(getFirst(v,['isbn','ISBN','isbn13','isbn_13','identifier']));
+  if(returnedISBN&&returnedISBN!==isbn)throw new Error('ISBN pada rekaman tidak cocok');
+  const title=getFirst(v,['title','judul','book_title','name']);
+  if(!title)throw new Error('Judul tidak tersedia');
+  return {
+   title,author:normalizeAuthors(getFirst(v,['authors','author','pengarang','creator'])),
+   publisher:getFirst(v,['publisher','penerbit','publisher_name']),
+   pages:getFirst(v,['pages','page_count','number_of_pages','jumlah_halaman']),
+   cover:getFirst(v,['cover_url','cover','thumbnail','image_url','image']),
+   genre:normalizeAuthors(getFirst(v,['category','categories','genre']))
+  };
  };
  const tryGoogle=async()=>{
-   const r=await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:'+encodeURIComponent(isbn)+'&maxResults=10');
-   if(!r.ok)return false;
-   const data=await r.json();
-   const item=(data.items||[]).find(x=>x.volumeInfo&&x.volumeInfo.title);
-   if(!item)return false;
-   const v=item.volumeInfo;
-   applyBook(v.title,v.authors||[],v.pageCount,v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail,'Google Books');
-   return true;
+  const data=await fetchJSON('https://www.googleapis.com/books/v1/volumes?q=isbn:'+encodeURIComponent(isbn)+'&maxResults=10');
+  const items=data.items||[];
+  const item=items.find(x=>(x.volumeInfo?.industryIdentifiers||[]).some(id=>normalizeISBN(id.identifier)===isbn));
+  if(!item)throw new Error('Tidak ada hasil dengan ISBN yang sama');
+  const v=item.volumeInfo||{};
+  return {title:v.title||'',author:(v.authors||[]).join(', '),publisher:v.publisher||'',pages:v.pageCount||'',cover:v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail||'',genre:(v.categories||[]).join(', ')};
  };
  const tryOpenLibrary=async()=>{
-   const r=await fetch('https://openlibrary.org/api/books?bibkeys=ISBN:'+encodeURIComponent(isbn)+'&format=json&jscmd=data');
-   if(!r.ok)return false;
-   const data=await r.json(),v=data['ISBN:'+isbn];
-   if(!v)return false;
-   applyBook(v.title,(v.authors||[]).map(a=>a.name),v.number_of_pages,v.cover?.large||v.cover?.medium,'Open Library');
-   return true;
+  const data=await fetchJSON('https://openlibrary.org/api/books?bibkeys=ISBN:'+encodeURIComponent(isbn)+'&format=json&jscmd=data');
+  const v=data['ISBN:'+isbn];
+  if(!v)throw new Error('Tidak ada rekaman untuk ISBN ini');
+  return {title:v.title||'',author:(v.authors||[]).map(a=>a.name).filter(Boolean).join(', '),publisher:(v.publishers||[]).map(p=>p.name).filter(Boolean).join(', '),pages:v.number_of_pages||'',cover:v.cover?.large||v.cover?.medium||v.cover?.small||'',genre:(v.subjects||[]).slice(0,3).map(s=>s.name).join(', ')};
  };
- for(const source of [tryIndonesian,tryGoogle,tryOpenLibrary]){
-   try{if(await source())return}catch(e){}
+ for(const [name,fn] of [['Buku Indonesia',tryIndonesian],['Google Books',tryGoogle],['Open Library',tryOpenLibrary]]){
+  try{
+   const record=await fn();
+   if(record.title){fillBookData(record,name);return}
+   attempts.push(name+': hasil tidak memiliki judul');
+  }catch(error){attempts.push(name+': '+(error.name==='AbortError'?'waktu habis':error.message||'gagal diakses'))}
  }
- const q=encodeURIComponent(isbn);
- $('scanMsg').innerHTML='Belum ditemukan di katalog otomatis. Coba periksa katalog Perpusnas atau toko buku, lalu isi detailnya manual: <a target="_blank" rel="noopener" style="color:var(--gold)" href="https://isbn.perpusnas.go.id/landing_page/search">Perpusnas ISBN</a> · <a target="_blank" rel="noopener" style="color:var(--gold)" href="https://www.google.com/search?q='+q+'">Google</a> · <a target="_blank" rel="noopener" style="color:var(--gold)" href="https://www.grobmart.com/catalogsearch/result/?q='+q+'">Grobmart</a>.';
+ const query=encodeURIComponent(isbn);
+ $('scanMsg').innerHTML='Belum ada data yang cocok di tiga katalog otomatis. Coba cek <a target="_blank" rel="noopener" style="color:var(--gold)" href="https://isbn.perpusnas.go.id/landing_page/search">Perpusnas ISBN</a> atau <a target="_blank" rel="noopener" style="color:var(--gold)" href="https://www.google.com/search?q='+query+'">Google</a>, lalu isi detailnya manual. <details style="margin-top:8px"><summary>Detail pemeriksaan katalog</summary><ul>'+attempts.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>';
 }
 async function toggleScanner(){if(stream){stopScanner();return}let video=$('camera');if(!('BarcodeDetector'in window)){ $('scanMsg').textContent='Barcode scanning is not supported by this browser. Enter the ISBN digits manually instead.';return}try{detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a']});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});video.srcObject=stream;video.style.display='block';await video.play();$('scanMsg').textContent='Point your camera at the book barcode.';scanLoop=true;scanFrame()}catch(e){$('scanMsg').textContent='Camera access unavailable. Allow camera permission or enter ISBN manually.';stopScanner()}}
 async function scanFrame(){if(!scanLoop||!stream)return;try{let codes=await detector.detect($('camera'));if(codes.length){$('isbn').value=codes[0].rawValue;stopScanner();lookupISBN();return}}catch(e){}requestAnimationFrame(scanFrame)}
 function stopScanner(){scanLoop=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('camera').style.display='none'}
-function openDetail(id){let b=books.find(x=>x.id===id);if(!b)return;$('detailContent').innerHTML=`<div style="display:flex;gap:15px">${coverHTML(b)}<div><h3 style="font-weight:normal;margin:0 0 7px">${esc(b.title)}</h3><p class="muted">${esc(b.author||'Unknown author')}</p><p class="muted">${esc(b.genre||'No genre')} · ${b.pages||'—'} pages</p><p style="color:var(--gold)">${b.rating?'★'.repeat(Number(b.rating)):'Not rated'}</p></div></div><div class="field"><label>Reading status</label><select id="editStatus">${['Want to Read','Currently Reading','Finished'].map(s=>`<option ${b.status===s?'selected':''}>${s}</option>`).join('')}</select></div><div class="field"><label>Pages</label><input id="editPages" type="number" value="${b.pages||0}"></div><button class="btn" style="width:100%" onclick="updateBook('${id}')">Save changes</button><button class="btn ghost" style="width:100%;margin-top:8px" onclick="deleteBook('${id}')">Remove from library</button>`;$('detailModal').classList.add('open')}
+function openDetail(id){let b=books.find(x=>x.id===id);if(!b)return;$('detailContent').innerHTML=`<div style="display:flex;gap:15px">${coverHTML(b)}<div><h3 style="font-weight:normal;margin:0 0 7px">${esc(b.title)}</h3><p class="muted">${esc(b.author||'Unknown author')}</p><p class="muted">${esc(b.publisher||'Publisher unknown')}</p><p class="muted">${esc(b.genre||'No genre')} · ${b.pages||'—'} pages</p><p style="color:var(--gold)">${b.rating?'★'.repeat(Number(b.rating)):'Not rated'}</p></div></div><div class="field"><label>Reading status</label><select id="editStatus">${['Want to Read','Currently Reading','Finished'].map(s=>`<option ${b.status===s?'selected':''}>${s}</option>`).join('')}</select></div><div class="field"><label>Pages</label><input id="editPages" type="number" value="${b.pages||0}"></div><button class="btn" style="width:100%" onclick="updateBook('${id}')">Save changes</button><button class="btn ghost" style="width:100%;margin-top:8px" onclick="deleteBook('${id}')">Remove from library</button>`;$('detailModal').classList.add('open')}
 function updateBook(id){let b=books.find(x=>x.id===id);b.status=$('editStatus').value;b.pages=Number($('editPages').value)||0;persist();closeModal('detailModal')}
 function deleteBook(id){if(confirm('Remove this book from your library?')){books=books.filter(b=>b.id!==id);persist();closeModal('detailModal')}}
 function saveJournal(){let text=$('journalText').value.trim(),bookId=$('journalBook').value;if(!text||!bookId){alert('Pilih buku dan tulis catatanmu terlebih dahulu.');return}journal.push({bookId,text,date:Date.now()});$('journalText').value='';persist()}

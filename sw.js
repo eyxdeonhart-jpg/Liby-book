@@ -1,4 +1,4 @@
-const CACHE_NAME='booknest-v7';
+const CACHE_NAME='booknest-v7-isbn';
 const APP_FILES=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
  self.skipWaiting();
@@ -18,15 +18,11 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
    try{return await fetch(req,{cache:'no-store'});}
    catch(e){return (await caches.match(req))||(await caches.match('./index.html'));}
-  })());
-  return;
+  })());return;
  }
  event.respondWith((async()=>{
   const cached=await caches.match(req);
-  try{
-   const fresh=await fetch(req);
-   if(fresh.ok){const cache=await caches.open(CACHE_NAME);cache.put(req,fresh.clone());}
-   return fresh;
-  }catch(e){return cached||Response.error();}
+  try{const fresh=await fetch(req);if(fresh.ok){const c=await caches.open(CACHE_NAME);c.put(req,fresh.clone())}return fresh}
+  catch(e){return cached||Response.error()}
  })());
 });
