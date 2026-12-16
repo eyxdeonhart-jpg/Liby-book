@@ -14,6 +14,6 @@ BOOKNEST is a small installable Progressive Web App for a personal reading libra
 A PWA needs to be served from **HTTPS** (or localhost). Upload the contents of this folder to a static host such as GitHub Pages or Netlify. Then open the HTTPS address in Chrome on Android and choose **⋮ > Add to Home screen** or **Install app**.
 
 ## Notes
-- Book details lookup requires internet and uses the Open Library Books API.
+- Book details lookup requires internet and tries the Open Library Books API first and Google Books as a fallback.
 - Barcode scanning requires camera permission and browser support. If unsupported, type the ISBN and tap Find.
 - Your collection and journal are stored locally in the browser on this device. Clearing browser site data may erase them. Export/backup and cloud sync are not included in this starter version.
