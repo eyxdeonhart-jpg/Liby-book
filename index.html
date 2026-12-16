@@ -134,7 +134,7 @@ async function lookupISBN(){
  };
  try{
   try{const r=await fetch('https://openlibrary.org/api/books?bibkeys=ISBN:'+encodeURIComponent(isbn)+'&format=json&jscmd=data');if(r.ok){const d=await r.json(),v=d['ISBN:'+isbn];if(v){applyBook(v.title,(v.authors||[]).map(a=>a.name),v.number_of_pages,v.cover?.large||v.cover?.medium);return}}}catch(e){}
-  $('scanMsg').textContent='Not found in Open Library. Trying Google Books…';
+  $('scanMsg').textContent='Open Library did not find it. Checking Google Books…';
   const gr=await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:'+encodeURIComponent(isbn)+'&maxResults=5');if(!gr.ok)throw new Error('Google Books request failed');
   const gd=await gr.json(),items=gd.items||[];
   if(items.length){const info=items[0].volumeInfo||{};applyBook(info.title,info.authors||[],info.pageCount,info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail);return}
@@ -147,7 +147,14 @@ function openDetail(id){let b=books.find(x=>x.id===id);if(!b)return;$('detailCon
 function updateBook(id){let b=books.find(x=>x.id===id);b.status=$('editStatus').value;b.pages=Number($('editPages').value)||0;persist();closeModal('detailModal')}
 function deleteBook(id){if(confirm('Remove this book from your library?')){books=books.filter(b=>b.id!==id);persist();closeModal('detailModal')}}
 function saveJournal(){let text=$('journalText').value.trim(),bookId=$('journalBook').value;if(!text||!bookId){alert('Pilih buku dan tulis catatanmu terlebih dahulu.');return}journal.push({bookId,text,date:Date.now()});$('journalText').value='';persist()}
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
+ window.addEventListener('load',async()=>{
+  try{
+   const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+   registration.update().catch(()=>{});
+  }catch(e){console.warn('BOOKNEST offline setup:',e)}
+ });
+}
 renderAll();
 </script>
 </body></html>
